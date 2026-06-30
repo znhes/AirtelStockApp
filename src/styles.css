@@ -475,6 +475,19 @@ tr:last-child td {
   gap: 8px;
 }
 
+.approval-review {
+  display: grid;
+  grid-template-columns: minmax(220px, 1fr) auto auto;
+  gap: 10px;
+  margin-top: 16px;
+}
+
+.detail-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+}
+
 .error-text {
   margin: 12px 0 0;
   border-radius: 8px;
@@ -517,6 +530,10 @@ tr:last-child td {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
+  .detail-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
   .form-panel,
   .list-panel {
     grid-column: 1 / -1;
@@ -527,7 +544,8 @@ tr:last-child td {
   .topbar,
   .section-head,
   .approval-card,
-  .approval-actions {
+  .approval-actions,
+  .approval-review {
     grid-template-columns: 1fr;
   }
 
@@ -544,6 +562,7 @@ tr:last-child td {
   .view-grid,
   .form-grid,
   .readonly-grid,
+  .detail-grid,
   .balance-strip {
     grid-template-columns: 1fr;
   }

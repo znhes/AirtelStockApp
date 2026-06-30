@@ -35,3 +35,14 @@ For production, connect Supabase for shared multi-user data, login, roles, and a
 - The app calculates sale total from allocated balance minus closing balance.
 - Sale amount received can be different from calculated sale total; the difference becomes short carry-forward.
 - Approved reports update total approved sales.
+
+## Code Structure
+
+- `src/App.vue`: app shell, role switcher, and section navigation.
+- `src/composables/useLedger.js`: shared stock, allocation, sale, approval, and report logic.
+- `src/components/DailyStockView.vue`: manager daily stock list and create/edit form.
+- `src/components/AllocationView.vue`: manager FSC allocation list and create/edit form.
+- `src/components/FscSaleView.vue`: FSC sale report list, draft form, and submit flow.
+- `src/components/ApprovalsView.vue`: approver review page.
+- `src/components/ReportsView.vue`: approved sales report and CSV export.
+- `src/components/shared/`: reusable input and read-only display components.
