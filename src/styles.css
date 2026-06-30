@@ -1,0 +1,562 @@
+:root {
+  color: #17202a;
+  background: #f5f7fb;
+  font-family:
+    Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  --red: #e11d2e;
+  --ink: #17202a;
+  --muted: #667085;
+  --line: #d9e1ec;
+  --panel: #ffffff;
+  --soft: #f0f4f8;
+  --green: #12805c;
+  --amber: #b76e00;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-width: 320px;
+  min-height: 100vh;
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+}
+
+button {
+  cursor: pointer;
+}
+
+.app-shell {
+  display: grid;
+  grid-template-columns: 260px minmax(0, 1fr);
+  min-height: 100vh;
+}
+
+.sidebar {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  border-right: 1px solid var(--line);
+  background: #ffffff;
+  padding: 20px 14px;
+}
+
+.brand {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  padding: 4px 6px 22px;
+}
+
+.brand-mark {
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  border-radius: 8px;
+  color: #fff;
+  background: var(--red);
+  font-weight: 800;
+}
+
+.brand strong,
+.brand small {
+  display: block;
+}
+
+.brand small {
+  margin-top: 2px;
+  color: var(--muted);
+}
+
+.nav-list {
+  display: grid;
+  gap: 8px;
+}
+
+.nav-button {
+  display: grid;
+  grid-template-columns: 24px 1fr auto;
+  align-items: center;
+  gap: 8px;
+  min-height: 42px;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  color: #344054;
+  background: transparent;
+  padding: 10px;
+  text-align: left;
+}
+
+.nav-button:hover,
+.nav-button.active {
+  border-color: #f4b5bc;
+  color: #9f1020;
+  background: #fff1f2;
+}
+
+.nav-button b {
+  display: grid;
+  place-items: center;
+  min-width: 22px;
+  height: 22px;
+  border-radius: 999px;
+  color: #fff;
+  background: var(--red);
+  font-size: 12px;
+}
+
+.main-panel {
+  min-width: 0;
+  padding: 24px;
+}
+
+.topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 20px;
+}
+
+.eyebrow {
+  margin: 0 0 4px;
+  color: var(--red);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0;
+  text-transform: uppercase;
+}
+
+h1,
+h2,
+p {
+  margin-top: 0;
+}
+
+h1 {
+  margin-bottom: 0;
+  font-size: clamp(26px, 4vw, 38px);
+  line-height: 1.1;
+}
+
+h2 {
+  margin-bottom: 4px;
+  font-size: 18px;
+}
+
+.role-picker {
+  display: grid;
+  gap: 6px;
+  min-width: 240px;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.role-picker select,
+input,
+select,
+textarea {
+  width: 100%;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: #fff;
+  color: var(--ink);
+  padding: 10px 12px;
+}
+
+textarea {
+  resize: vertical;
+}
+
+.view-grid {
+  display: grid;
+  grid-template-columns: minmax(320px, 460px) minmax(0, 1fr);
+  gap: 16px;
+  align-items: start;
+}
+
+.dashboard-grid {
+  grid-template-columns: repeat(4, minmax(160px, 1fr));
+}
+
+.panel,
+.metric-card {
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--panel);
+  box-shadow: 0 10px 24px rgb(16 24 40 / 6%);
+}
+
+.panel {
+  padding: 18px;
+}
+
+.wide {
+  grid-column: 1 / -1;
+}
+
+.metric-card {
+  display: grid;
+  gap: 7px;
+  min-height: 130px;
+  padding: 18px;
+}
+
+.metric-card span,
+.metric-card small,
+.section-head p {
+  color: var(--muted);
+}
+
+.metric-card strong {
+  font-size: 34px;
+}
+
+.metric-card.success strong {
+  color: var(--green);
+}
+
+.metric-card.warning strong {
+  color: var(--amber);
+}
+
+.section-head {
+  display: flex;
+  align-items: start;
+  justify-content: space-between;
+  gap: 14px;
+  margin-bottom: 16px;
+}
+
+.section-head p {
+  margin-bottom: 0;
+}
+
+.form-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+
+label {
+  display: grid;
+  gap: 6px;
+  color: #344054;
+  font-size: 13px;
+  font-weight: 650;
+}
+
+.span-2 {
+  grid-column: 1 / -1;
+}
+
+.primary-action,
+.secondary-action,
+.approve,
+.reject,
+.row-actions button {
+  border: 0;
+  border-radius: 8px;
+  font-weight: 750;
+  padding: 10px 14px;
+}
+
+.primary-action {
+  width: 100%;
+  margin-top: 16px;
+  color: #fff;
+  background: var(--red);
+}
+
+.primary-action.inline {
+  width: auto;
+  margin-top: 0;
+}
+
+.secondary-action {
+  border: 1px solid var(--line);
+  color: var(--ink);
+  background: #fff;
+}
+
+.approve {
+  color: #fff;
+  background: var(--green);
+}
+
+.reject {
+  color: #fff;
+  background: #a61b1b;
+}
+
+.button-row,
+.row-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.button-row {
+  margin-top: 16px;
+}
+
+.row-actions button {
+  border: 1px solid var(--line);
+  color: #344054;
+  background: #fff;
+  padding: 8px 10px;
+}
+
+.balance-strip {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px 14px;
+  margin-top: 16px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--soft);
+  padding: 12px;
+}
+
+.balance-strip span {
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.balance-strip strong {
+  font-size: 16px;
+}
+
+.readonly-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+  margin: 16px 0;
+}
+
+.readonly-cell {
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--soft);
+  padding: 10px;
+}
+
+.readonly-cell span,
+.readonly-cell strong {
+  display: block;
+}
+
+.readonly-cell span {
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.readonly-cell strong {
+  margin-top: 4px;
+}
+
+.sale-entry-grid {
+  margin-top: 16px;
+}
+
+.status-pill {
+  display: inline-flex;
+  align-items: center;
+  border-radius: 999px;
+  padding: 5px 9px;
+  font-size: 12px;
+  font-weight: 800;
+}
+
+.status-pill.draft {
+  color: #475467;
+  background: #eef2f6;
+}
+
+.status-pill.pending {
+  color: #8a4b00;
+  background: #fff3d6;
+}
+
+.status-pill.approved {
+  color: #116149;
+  background: #dcfaec;
+}
+
+.status-pill.rejected {
+  color: #9f1020;
+  background: #ffe4e8;
+}
+
+.table-wrap {
+  overflow-x: auto;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  min-width: 620px;
+}
+
+th,
+td {
+  border-bottom: 1px solid var(--line);
+  padding: 12px;
+  text-align: left;
+  white-space: nowrap;
+}
+
+th {
+  background: var(--soft);
+  color: #475467;
+  font-size: 12px;
+  text-transform: uppercase;
+}
+
+tr:last-child td {
+  border-bottom: 0;
+}
+
+.empty-state {
+  border: 1px dashed var(--line);
+  border-radius: 8px;
+  color: var(--muted);
+  padding: 22px;
+  text-align: center;
+}
+
+.approval-list {
+  display: grid;
+  gap: 12px;
+}
+
+.approval-card {
+  display: grid;
+  grid-template-columns: minmax(220px, 1fr) minmax(260px, 460px);
+  gap: 16px;
+  align-items: center;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 14px;
+}
+
+.approval-card strong,
+.approval-card span,
+.approval-card small {
+  display: block;
+}
+
+.approval-card span {
+  margin-top: 5px;
+}
+
+.approval-card small {
+  margin-top: 8px;
+  color: var(--muted);
+}
+
+.approval-actions {
+  display: grid;
+  grid-template-columns: 1fr auto auto;
+  gap: 8px;
+}
+
+.error-text {
+  margin: 12px 0 0;
+  border-radius: 8px;
+  color: #9f1020;
+  background: #fff1f2;
+  padding: 10px 12px;
+}
+
+@media (max-width: 980px) {
+  .app-shell {
+    grid-template-columns: 1fr;
+  }
+
+  .sidebar {
+    position: static;
+    height: auto;
+    padding: 14px;
+  }
+
+  .nav-list {
+    display: flex;
+    overflow-x: auto;
+    padding-bottom: 4px;
+  }
+
+  .nav-button {
+    min-width: max-content;
+  }
+
+  .main-panel {
+    padding: 18px;
+  }
+
+  .dashboard-grid,
+  .view-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .readonly-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .form-panel,
+  .list-panel {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (max-width: 640px) {
+  .topbar,
+  .section-head,
+  .approval-card,
+  .approval-actions {
+    grid-template-columns: 1fr;
+  }
+
+  .topbar,
+  .section-head {
+    display: grid;
+  }
+
+  .role-picker {
+    min-width: 0;
+  }
+
+  .dashboard-grid,
+  .view-grid,
+  .form-grid,
+  .readonly-grid,
+  .balance-strip {
+    grid-template-columns: 1fr;
+  }
+
+  .span-2 {
+    grid-column: auto;
+  }
+
+  .metric-card {
+    min-height: 112px;
+  }
+
+  .main-panel {
+    padding: 14px;
+  }
+}
