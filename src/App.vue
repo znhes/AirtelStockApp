@@ -26,7 +26,7 @@
         >
           <span>{{ item.icon }}</span>
           {{ item.label }}
-          <b v-if="item.id === 'approvals' && pendingSales.value.length">{{ pendingSales.value.length }}</b>
+          <b v-if="item.id === 'approvals' && pendingSales.length">{{ pendingSales.length }}</b>
         </button>
       </nav>
     </aside>
@@ -39,8 +39,8 @@
         </div>
 
         <div class="user-menu">
-          <span>{{ currentUser.value?.name }}</span>
-          <small>{{ currentUser.value?.role }}</small>
+          <span>{{ currentUser?.name }}</span>
+          <small>{{ currentUser?.role }}</small>
           <button type="button" class="secondary-action" @click="logout">Logout</button>
         </div>
       </header>
@@ -92,36 +92,46 @@ const currentTitle = computed(
   () => navItems.find((item) => item.id === activeView.value)?.label || 'Dashboard'
 );
 
-function buildCurrentUser(session) {
+function buildCurrentUser(session, profileRole) {
   if (!session) return null;
+  // Prefer the role from the profiles table (profileRole) over user_metadata.role,
+  // because manually-created Supabase Auth users won't have user_metadata.role set.
+  const role = profileRole || session.user.user_metadata?.role || 'FSC';
   return {
     id: session.user.id,
     name: session.user.user_metadata?.display_name || session.user.email,
-    role: session.user.user_metadata?.role || 'FSC'
+    role
   };
+}
+
+async function initSession(session) {
+  // Set a temporary user object so isAuthenticated flips and loading starts
+  setCurrentUser(buildCurrentUser(session, null));
+  isAuthenticated.value = true;
+  // fetchAll loads profiles into state.users
+  await fetchAll();
+  // Now look up the real role from the profiles table
+  const { state } = ledger;
+  const profile = state.users.find((u) => u.id === session.user.id);
+  const user = buildCurrentUser(session, profile?.role);
+  setCurrentUser(user);
+  // Redirect if the current view is not accessible for this role
+  if (!visibleNav.value.some((item) => item.id === activeView.value)) {
+    activeView.value = 'dashboard';
+  }
 }
 
 onMounted(async () => {
   // Restore existing session without requiring re-login
   const { data: { session } } = await supabase.auth.getSession();
   if (session) {
-    const user = buildCurrentUser(session);
-    setCurrentUser(user);
-    isAuthenticated.value = true;
-    await fetchAll();
+    await initSession(session);
   }
 
   // Single source of truth for auth state
   supabase.auth.onAuthStateChange(async (event, session) => {
     if (event === 'SIGNED_IN' && session) {
-      const user = buildCurrentUser(session);
-      setCurrentUser(user);
-      isAuthenticated.value = true;
-      await fetchAll();
-      // Redirect to dashboard if current view is not accessible
-      if (!visibleNav.value.some((item) => item.id === activeView.value)) {
-        activeView.value = 'dashboard';
-      }
+      await initSession(session);
     } else if (event === 'SIGNED_OUT') {
       isAuthenticated.value = false;
       setCurrentUser(null);
