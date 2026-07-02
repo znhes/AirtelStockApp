@@ -9,7 +9,7 @@
         <button class="primary-action inline" type="button" @click="createUser">Create User</button>
       </div>
 
-      <p v-if="error" class="error-text">{{ error }}</p>
+      <p v-if="ledger.error.value" class="error-text">{{ ledger.error.value }}</p>
       <div class="table-wrap">
         <table>
           <thead>
@@ -47,6 +47,19 @@
           Name
           <input v-model.trim="form.name" type="text" required />
         </label>
+        <!-- Email: editable on create, read-only on edit -->
+        <label v-if="!editingId">
+          Email
+          <input v-model.trim="form.email" type="email" required autocomplete="email" />
+        </label>
+        <label v-else>
+          Email
+          <input :value="form.email" type="email" disabled readonly />
+        </label>
+        <label v-if="!editingId">
+          Password
+          <input v-model="form.password" type="password" required autocomplete="new-password" />
+        </label>
         <label>
           Role
           <select v-model="form.role" required>
@@ -58,7 +71,9 @@
       </div>
 
       <p v-if="error" class="error-text">{{ error }}</p>
-      <button class="primary-action" type="submit">{{ editingId ? 'Update User' : 'Save User' }}</button>
+      <button class="primary-action" type="submit" :disabled="isLoading">
+        {{ isLoading ? 'Saving…' : (editingId ? 'Update User' : 'Save User') }}
+      </button>
     </form>
   </section>
 </template>
@@ -71,30 +86,48 @@ const ledger = useLedger();
 const mode = ref('list');
 const editingId = ref('');
 const error = ref('');
-const form = reactive({ name: '', role: 'FSC' });
+const isLoading = ref(false);
+const form = reactive({ name: '', email: '', password: '', role: 'FSC' });
 
 function createUser() {
   editingId.value = '';
   error.value = '';
-  Object.assign(form, { name: '', role: 'FSC' });
+  Object.assign(form, { name: '', email: '', password: '', role: 'FSC' });
   mode.value = 'form';
 }
 
 function editUser(user) {
   editingId.value = user.id;
   error.value = '';
-  Object.assign(form, { name: user.name, role: user.role });
+  Object.assign(form, { name: user.name, email: user.email || '', password: '', role: user.role });
   mode.value = 'form';
 }
 
-function saveUser() {
-  error.value = ledger.saveUser(form, editingId.value);
-  if (!error.value) backToList();
+async function saveUser() {
+  isLoading.value = true;
+  error.value = '';
+  try {
+    const msg = await ledger.saveUser(form, editingId.value);
+    if (msg) {
+      error.value = msg;
+    } else {
+      backToList();
+    }
+  } finally {
+    isLoading.value = false;
+  }
 }
 
-function removeUser(id) {
+async function removeUser(id) {
   if (!window.confirm('Delete this user?')) return;
-  error.value = ledger.deleteUser(id);
+  isLoading.value = true;
+  error.value = '';
+  try {
+    const msg = await ledger.deleteUser(id);
+    if (msg) error.value = msg;
+  } finally {
+    isLoading.value = false;
+  }
 }
 
 function backToList() {

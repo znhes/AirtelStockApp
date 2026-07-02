@@ -1,5 +1,10 @@
 <template>
-  <LoginView v-if="!isAuthenticated" />
+  <!-- Full-screen loading overlay -->
+  <div v-if="isLoading" class="loading-overlay" aria-live="polite" aria-label="Loading">
+    <div class="loading-spinner">Loading…</div>
+  </div>
+
+  <LoginView v-else-if="!isAuthenticated" />
   <div v-else class="app-shell">
     <aside class="sidebar">
       <div class="brand">
@@ -21,7 +26,7 @@
         >
           <span>{{ item.icon }}</span>
           {{ item.label }}
-          <b v-if="item.id === 'approvals' && pendingSales.length">{{ pendingSales.length }}</b>
+          <b v-if="item.id === 'approvals' && pendingSales.value.length">{{ pendingSales.value.length }}</b>
         </button>
       </nav>
     </aside>
@@ -34,8 +39,8 @@
         </div>
 
         <div class="user-menu">
-          <span>{{ currentUser.name }}</span>
-          <small>{{ currentUser.role }}</small>
+          <span>{{ currentUser.value?.name }}</span>
+          <small>{{ currentUser.value?.role }}</small>
           <button type="button" class="secondary-action" @click="logout">Logout</button>
         </div>
       </header>
@@ -52,7 +57,8 @@
 </template>
 
 <script setup>
-import { computed, ref, watch } from 'vue';
+import { computed, onMounted, ref } from 'vue';
+import { supabase } from './lib/supabase.js';
 import { useLedger } from './composables/useLedger';
 import DashboardView from './components/DashboardView.vue';
 import DailyStockView from './components/DailyStockView.vue';
@@ -64,10 +70,9 @@ import UserManagementView from './components/UserManagementView.vue';
 import LoginView from './components/LoginView.vue';
 
 const ledger = useLedger();
-const currentUserId = ledger.currentUserId;
-const isAuthenticated = ledger.isAuthenticated;
-const currentUser = ledger.currentUser;
-const pendingSales = ledger.pendingSales;
+const { isLoading, fetchAll, setCurrentUser, pendingSales, currentUser } = ledger;
+
+const isAuthenticated = ref(false);
 const activeView = ref('dashboard');
 
 const navItems = [
@@ -80,17 +85,77 @@ const navItems = [
   { id: 'users', label: 'Users', icon: 'U', roles: ['Admin'] }
 ];
 
-const visibleNav = computed(() => navItems.filter((item) => item.roles.includes(ledger.currentUser.value.role)));
-const currentTitle = computed(() => navItems.find((item) => item.id === activeView.value)?.label || 'Dashboard');
+const visibleNav = computed(() =>
+  navItems.filter((item) => item.roles.includes(currentUser.value?.role))
+);
+const currentTitle = computed(
+  () => navItems.find((item) => item.id === activeView.value)?.label || 'Dashboard'
+);
 
-watch(currentUserId, () => {
-  if (!visibleNav.value.some((item) => item.id === activeView.value)) {
-    activeView.value = 'dashboard';
+function buildCurrentUser(session) {
+  if (!session) return null;
+  return {
+    id: session.user.id,
+    name: session.user.user_metadata?.display_name || session.user.email,
+    role: session.user.user_metadata?.role || 'FSC'
+  };
+}
+
+onMounted(async () => {
+  // Restore existing session without requiring re-login
+  const { data: { session } } = await supabase.auth.getSession();
+  if (session) {
+    const user = buildCurrentUser(session);
+    setCurrentUser(user);
+    isAuthenticated.value = true;
+    await fetchAll();
   }
+
+  // Single source of truth for auth state
+  supabase.auth.onAuthStateChange(async (event, session) => {
+    if (event === 'SIGNED_IN' && session) {
+      const user = buildCurrentUser(session);
+      setCurrentUser(user);
+      isAuthenticated.value = true;
+      await fetchAll();
+      // Redirect to dashboard if current view is not accessible
+      if (!visibleNav.value.some((item) => item.id === activeView.value)) {
+        activeView.value = 'dashboard';
+      }
+    } else if (event === 'SIGNED_OUT') {
+      isAuthenticated.value = false;
+      setCurrentUser(null);
+      activeView.value = 'dashboard';
+    }
+  });
 });
 
-function logout() {
-  ledger.logout();
-  activeView.value = 'dashboard';
+async function logout() {
+  await supabase.auth.signOut();
+  // SIGNED_OUT event fires and cleans up state automatically
 }
 </script>
+
+<style>
+.loading-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(255, 255, 255, 0.85);
+}
+
+.loading-spinner {
+  font-size: 1.25rem;
+  font-weight: 600;
+  color: #e40000;
+  animation: pulse 1.2s ease-in-out infinite;
+}
+
+@keyframes pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.4; }
+}
+</style>

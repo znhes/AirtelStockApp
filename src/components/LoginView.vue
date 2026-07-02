@@ -10,8 +10,8 @@
       </div>
 
       <label>
-        Username
-        <input v-model.trim="username" type="text" autocomplete="username" required />
+        Email
+        <input v-model.trim="email" type="email" autocomplete="email" required />
       </label>
       <label>
         Password
@@ -19,21 +19,36 @@
       </label>
 
       <p v-if="error" class="error-text">{{ error }}</p>
-      <button class="primary-action" type="submit">Login</button>
+      <button class="primary-action" type="submit" :disabled="isLoading">
+        {{ isLoading ? 'Signing in…' : 'Login' }}
+      </button>
     </form>
   </main>
 </template>
 
 <script setup>
 import { ref } from 'vue';
-import { useLedger } from '../composables/useLedger';
+import { supabase } from '../lib/supabase.js';
 
-const ledger = useLedger();
-const username = ref('admin');
+const email = ref('');
 const password = ref('');
 const error = ref('');
+const isLoading = ref(false);
 
-function submitLogin() {
-  error.value = ledger.login(username.value, password.value);
+async function submitLogin() {
+  error.value = '';
+  isLoading.value = true;
+  try {
+    const { error: authError } = await supabase.auth.signInWithPassword({
+      email: email.value,
+      password: password.value
+    });
+    if (authError) {
+      error.value = authError.message;
+    }
+    // On success: App.vue's onAuthStateChange SIGNED_IN handler takes over
+  } finally {
+    isLoading.value = false;
+  }
 }
 </script>
